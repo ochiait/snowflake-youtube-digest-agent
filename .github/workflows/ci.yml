@@ -13,6 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          args: --no-git --redact --config-path=.gitleaks.toml
+
       - name: Basic secret pattern check (lightweight)
         run: |
           set -euo pipefail
@@ -31,6 +36,8 @@ jobs:
               t = p.read_text(encoding="utf-8", errors="ignore")
               if "\t" in t:
                   bad.append((str(p), "contains TAB"))
+              if t and not t.endswith("\n"):
+                  bad.append((str(p), "missing trailing LF"))
           if bad:
               print("Markdown issues:")
               for b in bad:
