@@ -13,6 +13,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          VERSION=8.24.3
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Gitleaks scan (no-git)
+        run: |
+          set -euo pipefail
+          gitleaks detect --no-git --redact --config .gitleaks.toml --exit-code 1
+
       - name: Basic secret pattern check (lightweight)
         run: |
           set -euo pipefail
@@ -31,6 +45,8 @@ jobs:
               t = p.read_text(encoding="utf-8", errors="ignore")
               if "\t" in t:
                   bad.append((str(p), "contains TAB"))
+              if t and not t.endswith("\n"):
+                  bad.append((str(p), "missing trailing LF"))
           if bad:
               print("Markdown issues:")
               for b in bad:

@@ -1,0 +1,12 @@
+title = "snowflake-youtube-digest-agent gitleaks config"
+
+[allowlist]
+description = "Allow known placeholders and non-secret sample webhook-like values"
+regexes = [
+  '''(?i)(example|sample|dummy|placeholder)[-_ ]?(token|secret|key|webhook|url)?''',
+  '''https://(outlook\.office\.com|[a-z0-9.-]+\.webhook\.office\.com)/webhook/[A-Za-z0-9/_-]*\b(example|sample|dummy|placeholder)\b[A-Za-z0-9/_-]*'''
+]
+paths = [
+  '''^LICENSE$''',
+  '''^docs/'''
+]
