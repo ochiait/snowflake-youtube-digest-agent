@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Basic secret pattern check (lightweight)
+        run: |
+          set -euo pipefail
+          if rg -n "(AIzaSy|ghp_|xoxb-|https://outlook\.office\.com/webhook|https://.*\.webhook\.office\.com)" .; then
+            echo "Potential secret or webhook URL detected. Remove it before merging."
+            exit 1
+          fi
+
+      - name: Markdown basic check
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          bad = []
+          for p in Path(".").rglob("*.md"):
+              t = p.read_text(encoding="utf-8", errors="ignore")
+              if "\t" in t:
+                  bad.append((str(p), "contains TAB"))
+          if bad:
+              print("Markdown issues:")
+              for b in bad:
+                  print("-", b)
+              raise SystemExit(1)
+          print("Markdown check OK")
+          PY
