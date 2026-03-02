@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   checks:
@@ -17,6 +18,9 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         with:
           args: --no-git --redact --config-path=.gitleaks.toml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
 
       - name: Basic secret pattern check (lightweight)
         run: |
